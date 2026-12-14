@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Poppins } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -12,8 +12,17 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: site.name, template: `%s | ${site.name}` },
   description: site.tagline,
-  openGraph: { siteName: site.name, type: "website", images: ["/images/brand/hero.jpg"] },
+  applicationName: site.name,
+  appleWebApp: { title: site.name },
+  // Icons, the web manifest and the default share image come from the file
+  // conventions in this folder: favicon.ico, icon.svg, apple-icon.png,
+  // manifest.ts and opengraph-image.png (X/Twitter falls back to og:image).
+  openGraph: { siteName: site.name, type: "website" },
   twitter: { card: "summary_large_image" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#ed1c24",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
