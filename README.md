@@ -23,8 +23,8 @@ Content seeds live in `content/posts/*.md` (12 rewritten posts), `src/content/ca
 ```bash
 npm install
 cp .env.example .env.local   # fill in DATABASE_URL, BETTER_AUTH_SECRET, ADMIN_EMAILS
-npm run db:push              # create tables in Neon
-npm run db:seed              # load topics, tools and posts (safe to re-run)
+npm run db:migrate           # create tables in Neon
+npm run db:seed              # load topics, tools and posts (re-running resets seeded posts)
 npm run dev
 ```
 
@@ -34,7 +34,11 @@ For local development without Neon, point `DATABASE_URL` at a local Postgres (`p
 
 ## Deploying
 
-Any Node host works (Vercel is simplest). Set the same four environment variables, with `BETTER_AUTH_URL` set to the public URL, run `npm run db:push && npm run db:seed` once against the production database, and deploy.
+On Vercel, the `vercel-build` script runs `db:migrate` (applies new files in `drizzle/`) and `db:seed -- --if-empty` (loads the starter content only into an empty database) before `next build`, so a fresh Neon database is ready after the first deploy and later deploys never overwrite edits made in `/admin`. Set the same four environment variables, with `BETTER_AUTH_URL` set to the public URL.
+
+On another Node host, run `npm run db:migrate && npm run db:seed -- --if-empty` as part of the build or release step.
+
+After changing `src/db/schema.ts`, run `npm run db:generate` and commit the new file in `drizzle/`; the next deploy applies it.
 
 ## About the old site
 

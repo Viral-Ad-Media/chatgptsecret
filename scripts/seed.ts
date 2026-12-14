@@ -2,8 +2,12 @@
  * Seeds Neon with the recovered site structure and the rewritten posts.
  * Safe to re-run: rows are upserted by slug.
  *
- *   npm run db:push   # create tables
- *   npm run db:seed   # load content
+ *   npm run db:migrate          # create tables
+ *   npm run db:seed             # load content (overwrites seeded posts)
+ *   npm run db:seed -- --if-empty   # only when the database has no categories yet
+ *
+ * Vercel builds run the --if-empty form, so edits made in /admin are never
+ * overwritten by a deploy.
  */
 import { config } from "dotenv";
 config({ path: ".env.local" });
@@ -18,6 +22,14 @@ import { seedTools } from "../src/content/tools";
 async function main() {
   const db = getDb();
   const { categories, posts, postCategories, tools } = schema;
+
+  if (process.argv.includes("--if-empty")) {
+    const [existing] = await db.select({ slug: categories.slug }).from(categories).limit(1);
+    if (existing) {
+      console.log("seed: database already has content, skipping");
+      return;
+    }
+  }
 
   for (const [i, c] of seedCategories.entries()) {
     await db

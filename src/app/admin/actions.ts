@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb, schema } from "@/db";
 import { getAuth, requireAdmin } from "@/lib/auth";
+import { SLUG_PATTERN } from "@/lib/slug";
 import { headers } from "next/headers";
 
 const postInput = z.object({
@@ -14,7 +15,7 @@ const postInput = z.object({
     .string()
     .trim()
     .toLowerCase()
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers and dashes"),
+    .regex(SLUG_PATTERN, "Use lowercase letters, numbers and dashes"),
   excerpt: z.string().trim().max(400),
   content: z.string(),
   coverImage: z.string().trim().max(500),
