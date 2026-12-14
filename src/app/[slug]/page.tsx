@@ -5,13 +5,17 @@ import { notFound } from "next/navigation";
 import { Markdown } from "@/components/markdown";
 import { PostGrid } from "@/components/post-card";
 import { getCategory, getPostBySlug, getPostsInCategory } from "@/lib/data";
+import { isValidSlug } from "@/lib/slug";
 
 export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }> };
 
 // Posts and categories both live at the site root, matching the old WordPress URLs.
+// Asset-like paths (favicon.png, wp-login.php, ...) can never be a post or topic,
+// so they 404 without touching the database.
 async function resolve(slug: string) {
+  if (!isValidSlug(slug)) return null;
   const post = await getPostBySlug(slug);
   if (post) return { kind: "post" as const, post };
   const category = await getCategory(slug);
